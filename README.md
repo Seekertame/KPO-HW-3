@@ -49,9 +49,22 @@
 - Если в БД есть более ранняя работа с тем же хешем и другим студентом, isPlagiarized = true и similarWorkId указывает на раннюю работу
 - Иначе isPlagiarized = false
 
-## 2. Пользовательские сценарии микросервисов (технические сценарии)
+## Swagger
 
-### 2.1 Сценарий A: отправка работы на проверку (submit + анализ + отчет)
+Swagger включен, так как в docker-compose задано:  
+ASPNETCORE_ENVIRONMENT: Development
+
+Ссылки:
+
+- ApiGateway: [http://localhost:5000/swagger](http://localhost:5000/swagger)
+    
+- FileStorage.Api: [http://localhost:5001/swagger](http://localhost:5001/swagger)
+    
+- FileAnalysis.Api: [http://localhost:5002/swagger](http://localhost:5002/swagger)
+
+## 2. Пользовательские сценарии микросервисов
+
+### 2.1 Сценарий A: отправка работы на проверку
 
 Цель: пользователь отправляет файл и данные student/assignment, система сохраняет файл, выполняет анализ и возвращает отчет.
 
@@ -113,7 +126,7 @@
 4) FileAnalysis.Api -> ApiGateway -> Клиент
 - возвращается JSON со списком отчетов
 
-### 2.3 Сценарий C: облако слов (опционально, для 10 баллов)
+### 2.3 Сценарий C:
 
 Цель: получить PNG-изображение wordcloud для загруженной работы.
 
@@ -153,20 +166,6 @@ docker compose up --build
 docker compose down -v
 docker compose up --build
 ```
-
-## Swagger
-
-Swagger включен, так как в docker-compose задано:  
-ASPNETCORE_ENVIRONMENT: Development
-
-Ссылки:
-
-- ApiGateway: [http://localhost:5000/swagger](http://localhost:5000/swagger)
-    
-- FileStorage.Api: [http://localhost:5001/swagger](http://localhost:5001/swagger)
-    
-- FileAnalysis.Api: [http://localhost:5002/swagger](http://localhost:5002/swagger)
-    
 
 ## Быстрый тест (Windows PowerShell)
 
