@@ -1,0 +1,67 @@
+﻿services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: antiplag
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d antiplag"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+
+  filestorage:
+    build:
+      context: .
+      dockerfile: src/FileStorage.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Storage__BasePath: /data/files
+    volumes:
+      - filesdata:/data/files
+    ports:
+      - "5001:8080"
+    depends_on:
+      - postgres
+
+  fileanalysis:
+    build:
+      context: .
+      dockerfile: src/FileAnalysis.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=antiplag;Username=postgres;Password=postgres
+      Services__FileStorage: http://filestorage:8080
+      Analysis__ReportsPath: /data/reports
+    volumes:
+      - reportsdata:/data/reports
+    ports:
+      - "5002:8080"
+    depends_on:
+      - postgres
+      - filestorage
+
+  apigateway:
+    build:
+      context: .
+      dockerfile: src/ApiGateway/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Services__FileStorage: http://filestorage:8080
+      Services__FileAnalysis: http://fileanalysis:8080
+    ports:
+      - "5000:8080"
+    depends_on:
+      - filestorage
+      - fileanalysis
+
+volumes:
+  pgdata:
+  filesdata:
+  reportsdata:
